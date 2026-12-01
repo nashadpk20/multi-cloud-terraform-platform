@@ -1,4 +1,4 @@
-aws_region  = "us-east-1"
+aws_region   = "us-east-1"
 network_name = "mctp-dev"
 vpc_cidr     = "10.20.0.0/16"
 
