@@ -27,3 +27,23 @@ Sprint 1 is local-only. It does not require cloud credentials and must not creat
 ## FinOps direction
 
 Future examples should make cost ownership visible through consistent tags or labels, document cost drivers, and include a review step before deployment. No cost estimate is a deployment approval.
+
+## Architecture diagram
+
+```mermaid
+flowchart LR
+    subgraph Repo["Portfolio repository"]
+        AWS["AWS dev configuration"] --> AWSModule["AWS network module"]
+        AZ["Azure dev configuration"] --> AZModule["Azure network module"]
+        GCP["GCP dev configuration"] --> GCPModule["GCP network module"]
+    end
+
+    subgraph Checks["GitHub Actions"]
+        Format["OpenTofu formatting check"]
+        Validate["OpenTofu validation for AWS, Azure, and GCP"]
+    end
+
+    Repo --> Format
+    Repo --> Validate
+
+```
