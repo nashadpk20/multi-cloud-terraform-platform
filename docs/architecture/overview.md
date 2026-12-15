@@ -2,48 +2,68 @@
 
 ## Purpose
 
-Build a portfolio platform that demonstrates multi-cloud infrastructure as code, delivery automation, security practices, and FinOps controls using OpenTofu.
+This portfolio demonstrates multi-cloud infrastructure as code, CI checks, security practices, and FinOps controls with OpenTofu. It uses example development configurations for AWS, Azure, and Google Cloud.
 
-## Repository boundaries
+## Repository structure
 
-- `environments/dev/{aws,azure,gcp}/` holds development environment configuration.
-- `environments/prod/{aws,azure,gcp}/` is reserved for future production examples.
-- `modules/` holds reusable cloud-specific and shared components.
-- `policies/` holds security and policy definitions.
-- `scripts/` holds local workflow helpers.
-- `.github/workflows/` is reserved for repository automation.
+- `environments/dev/{aws,azure,gcp}/` contains the example environment configurations.
+- `modules/` contains reusable cloud network modules.
+- `policies/` documents FinOps and security requirements.
+- `scripts/` contains local validation helpers.
+- `.github/workflows/` contains repository automation.
+- `docs/` contains architecture notes and runbooks.
 
-## Initial operating model
-
-1. Make and review changes locally.
-2. Keep credentials, state, and real variable files out of Git.
-3. Use OpenTofu formatting and configuration checks during development.
-4. Require explicit cost and security review before any deployment workflow is introduced.
-
-## Zero-budget boundary
-
-Sprint 1 is local-only. It does not require cloud credentials and must not create cloud resources. Do not run `tofu apply`. Cloud deployment, remote state, and provider authentication remain out of scope for this scaffold.
-
-## FinOps direction
-
-Future examples should make cost ownership visible through consistent tags or labels, document cost drivers, and include a review step before deployment. No cost estimate is a deployment approval.
-
-## Architecture diagram
+## Validation and delivery flow
 
 ```mermaid
 flowchart LR
-    subgraph Repo["Portfolio repository"]
-        AWS["AWS dev configuration"] --> AWSModule["AWS network module"]
-        AZ["Azure dev configuration"] --> AZModule["Azure network module"]
-        GCP["GCP dev configuration"] --> GCPModule["GCP network module"]
+    subgraph Repo["Repository"]
+        AWS["AWS dev configuration"] --> AWSMod["AWS network module"]
+        Azure["Azure dev configuration"] --> AzureMod["Azure network module"]
+        GCP["GCP dev configuration"] --> GCPMod["GCP network module"]
+        Local["scripts/validate-local.sh"]
     end
 
-    subgraph Checks["GitHub Actions"]
-        Format["OpenTofu formatting check"]
-        Validate["OpenTofu validation for AWS, Azure, and GCP"]
+    subgraph LocalChecks["Local checks"]
+        FinOpsLocal["FinOps metadata and expiry"]
+        CIDRLocal["CIDR containment and overlap"]
+        FormatLocal["OpenTofu formatting"]
+        ValidateLocal["Backend-free validation for each cloud"]
     end
 
-    Repo --> Format
-    Repo --> Validate
+    subgraph Actions["GitHub Actions"]
+        FormatJob["Formatting job<br/>Formatting, FinOps, and CIDR checks"]
+        ValidateJobs["Validation jobs<br/>AWS, Azure, and GCP"]
+        SecurityJob["Security job<br/>Checkov and Gitleaks"]
+    end
 
+    PRGate["Required pull request checks"]
+
+    Local --> FinOpsLocal
+    Local --> CIDRLocal
+    Local --> FormatLocal
+    Local --> ValidateLocal
+
+    Repo --> Actions
+    Actions --> FormatJob
+    Actions --> ValidateJobs
+    Actions --> SecurityJob
+
+    FormatJob --> PRGate
+    ValidateJobs --> PRGate
+    SecurityJob --> PRGate
 ```
+
+The local helper runs FinOps, CIDR, formatting, and OpenTofu validation checks. GitHub Actions runs the corresponding checks for pull requests and pushes to `master`. Required checks must pass before a pull request can merge.
+
+## Security and FinOps controls
+
+- AWS and Azure example inputs require ownership metadata and a future expiration date.
+- Google Cloud example inputs use provider-supported default labels.
+- Network checks verify that AWS and Azure subnets fit inside their parent network ranges, and that example subnets do not overlap.
+- Checkov scans Terraform configuration; Gitleaks scans repository history for credential-like values.
+- Flow-log checks are deferred until ingestion and storage costs can be reviewed.
+
+## Operating boundary
+
+This project remains local and CI-only. Do not add cloud credentials, run `tofu plan` or `tofu apply`, or create cloud resources. OpenTofu validation initializes without a backend and uses only the committed example variable files. No cloud resources have been provisioned.
