@@ -1,6 +1,6 @@
 # Security Checks
 
-The GitHub Actions security job runs Checkov against the Terraform configuration and Gitleaks against the repository's Git history.
+The GitHub Actions security job runs Checkov against the Terraform configuration and Gitleaks against the repository's Git history. It also runs zizmor against the GitHub Actions workflows.
 
 Gitleaks helps detect credentials accidentally committed to the repository. It does not guarantee that no secrets exist. Do not commit cloud credentials, API keys, tokens, or private keys.
 

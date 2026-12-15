@@ -17,6 +17,7 @@ GitHub Actions runs these checks on pull requests and pushes to `master`:
 - OpenTofu formatting and validation of each development environment.
 - Checkov scanning of Terraform configuration.
 - Gitleaks scanning of repository history for accidentally committed secrets.
+- zizmor auditing GitHub Actions workflows for security risks.
 - FinOps metadata and expiration-date validation.
 - Network CIDR validation for the example environments.
 
