@@ -27,6 +27,12 @@ Checkov scans Terraform configuration for security issues. Review the failed che
 
 Fix the configuration when practical. If a finding is intentionally deferred, document a specific reason next to the affected resource. Flow-log checks are currently deferred because log ingestion and storage may incur charges; revisit those skips during a future cost review.
 
+## GitHub Actions workflow audit
+
+The security job runs zizmor against `.github/workflows/`. Review each finding in the job log and follow the linked audit guidance. Fix the workflow when practical instead of suppressing a finding.
+
+For an `artipacked` finding, set `persist-credentials: false` on checkout steps when later steps do not need authenticated Git operations. Use a narrow, documented exception if a workflow truly needs persisted credentials.
+
 ## Gitleaks secret scan
 
 Gitleaks scans repository history for credential-like values.
