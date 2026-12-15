@@ -25,6 +25,9 @@ jobs:
       - name: Check FinOps metadata and expiry
         run: python3 scripts/check_finops.py
 
+      - name: Check network CIDR ranges
+        run: python3 scripts/check_network_cidrs.py
+
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
           tofu_version: 1.13.11
