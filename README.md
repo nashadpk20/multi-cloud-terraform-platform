@@ -34,13 +34,7 @@ GitHub Actions are pinned to commit SHAs, and Dependabot checks weekly for depen
 
 ## Run local checks
 
-From the repository root:
-
-    python3 scripts/check_finops.py
-    python3 scripts/check_network_cidrs.py
-    tofu fmt -check -recursive
-
-GitHub Actions also runs `tofu validate` for all three development environments.
+From the repository root, run `bash scripts/validate-local.sh`. It checks FinOps metadata, network CIDR ranges, OpenTofu formatting, and validates all three development environments using the committed example variable files. OpenTofu may download provider plugins during initialization. The script does not use a backend, cloud credentials, `tofu plan`, or `tofu apply`.
 
 ## Cost and security guardrails
 
