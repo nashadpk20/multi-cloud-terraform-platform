@@ -24,4 +24,4 @@ This repository is for local development and validation. Do not run `tofu apply`
 
 ## Status
 
-Initial repository scaffold. Cloud configurations and CI workflows will be added in later steps.
+AWS, Azure, and Google Cloud development network examples are configured. GitHub Actions checks formatting, validates configurations, and scans Terraform with Checkov. FinOps metadata is required in example inputs. No cloud resources have been provisioned.
