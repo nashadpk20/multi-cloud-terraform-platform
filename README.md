@@ -1,27 +1,49 @@
 # Multi-Cloud Terraform Platform
 
-A portfolio project for practicing multi-cloud infrastructure as code, security checks, and FinOps workflows with OpenTofu.
+A portfolio project demonstrating multi-cloud infrastructure as code, security scanning, and cost-aware practices with OpenTofu. The AWS, Azure, and Google Cloud examples are designed for local validation and CI; they do not require cloud credentials.
 
-## Goals
+## What it demonstrates
 
-- Organize reusable infrastructure modules for AWS, Azure, and Google Cloud.
-- Add local formatting and validation workflows.
-- Document security and cost controls before any deployment workflow is considered.
+- Reusable network modules for AWS, Azure, and Google Cloud.
+- Provider-specific network security controls and private subnet configuration.
+- Required FinOps ownership metadata and future expiration dates.
+- Automated checks for CIDR validity, subnet containment, and overlap in the committed examples.
+- A protected-branch workflow using pull requests and required CI checks.
+
+## Automated checks
+
+GitHub Actions runs these checks on pull requests and pushes to `master`:
+
+- OpenTofu formatting and validation of each development environment.
+- Checkov scanning of Terraform configuration.
+- Gitleaks scanning of repository history for accidentally committed secrets.
+- FinOps metadata and expiration-date validation.
+- Network CIDR validation for the example environments.
+
+GitHub Actions are pinned to commit SHAs, and Dependabot checks weekly for dependency updates.
 
 ## Repository layout
 
-- `environments/` — environment-specific configuration, organized by cloud.
-- `modules/` — reusable cloud and shared modules.
-- `policies/` — security and policy checks.
-- `scripts/` — local helper scripts.
-- `tests/validation/` — configuration validation checks.
-- `docs/` — architecture decisions, runbooks, and project documentation.
-- `.github/workflows/` — future CI workflows.
+- `environments/dev/` — example configurations for each cloud.
+- `modules/` — reusable AWS, Azure, and Google Cloud network modules.
+- `policies/finops/` — cost ownership and expiration-date requirements.
+- `policies/security/` — security check documentation.
+- `scripts/` — local FinOps and network CIDR checks.
+- `docs/` — architecture notes and runbooks.
+- `.github/workflows/` — formatting, validation, and security workflow.
+
+## Run local checks
+
+From the repository root:
+
+    python3 scripts/check_finops.py
+    python3 scripts/check_network_cidrs.py
+    tofu fmt -check -recursive
+
+GitHub Actions also runs `tofu validate` for all three development environments.
 
 ## Cost and security guardrails
 
-This repository is for local development and validation. Do not run `tofu apply` or create cloud resources as part of this portfolio setup. Do not store cloud credentials, secrets, Terraform/OpenTofu state, or real `.tfvars` files in Git. Commit only reviewed example configuration files.
+Do not run `tofu plan` or `tofu apply`, create cloud resources, or add cloud credentials as part of this portfolio project. Keep real secrets, state files, and real `.tfvars` files out of Git; commit only reviewed example inputs.
 
-## Status
-
-AWS, Azure, and Google Cloud development network examples are configured. GitHub Actions checks formatting, validates configurations, and scans Terraform with Checkov. FinOps metadata is required in example inputs. No cloud resources have been provisioned.
+The checks inspect repository configuration only. No cloud resources have been provisioned.
