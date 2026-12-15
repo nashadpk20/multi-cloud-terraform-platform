@@ -34,7 +34,7 @@ An estimate or budget alert does not guarantee that spending will stay within a 
 ## Automated checks
 
 - AWS and Azure development configurations require non-empty `Project`, `Environment`, `ManagedBy`, `Owner`, `CostCenter`, and `ExpirationDate` tags.
-- `ExpirationDate` must use the `YYYY-MM-DD` format. OpenTofu validates the format, but a reviewer must still confirm the date is appropriate.
+- `ExpirationDate` must be a real date in `YYYY-MM-DD` format and later than the current UTC date. The CI FinOps check enforces both rules; a reviewer must confirm the chosen date is appropriate.
 - Google Cloud uses lowercase equivalents: `project`, `environment`, `managed_by`, `owner`, `cost_center`, and `expiration_date`. The provider applies these as default labels to resource types that support labels.
 - The CI validation jobs check these requirements using the committed example variable files.
 - Checkov scans Terraform in CI. Its AWS and Google Cloud flow-log findings are skipped with reasons in the resource definitions because log ingestion and telemetry can incur charges. Revisit those exceptions after estimating cost and setting a budget.
